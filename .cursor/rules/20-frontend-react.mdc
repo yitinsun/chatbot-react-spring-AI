@@ -1,0 +1,23 @@
+---
+description: React client — WebSocket frames, Node 24, and the chat UI
+globs: frontend/**/*.{ts,tsx}
+alwaysApply: false
+---
+
+# Frontend implementation contract
+
+Read `specs/frontend/PRD.md`, `DESIGN.md`, `TECH_STACK.md`, and `TESTING_PLAN.md` before changing matching files. Frame names come from `specs/contracts/websocket.md`. Words come from `specs/domain/glossary.md`. The file map is `.assets/SDD-Structure.txt`.
+
+## Wire
+
+The client uses one browser `WebSocket` to `/ws/chat`. It sends `USER_TEXT`, `INTERRUPT`, and one WAV binary frame per completed utterance. It handles `USER_TRANSCRIPT`, `AI_TEXT_TOKEN`, `AI_DONE`, `ERROR`, and binary MP3 playback. It does not add frame types, STOMP, SSE, or Base64 audio.
+
+Dev traffic goes through the Vite proxy in `TECH_STACK.md`. Do not add a CORS filter to `backend/` from this rule.
+
+## Stack
+
+Node.js 24, React 19, TypeScript 5, Vite 6. Dependencies are the allow-list in `specs/frontend/TECH_STACK.md`. Capture is `@ricky0123/vad-react`. Playback is `useAudioQueue`. No UI kit and no second audio graph.
+
+## UI
+
+Follow `specs/frontend/DESIGN.md`. No push-to-talk control. Voice reply defaults on. Assistant text renders as Markdown. Barge-in flushes the audio queue and sends `INTERRUPT` before any new capture is treated as a turn. Pass `echoCancellation`, `noiseSuppression`, and `autoGainControl` as true into `useMicVAD`.
