@@ -1,0 +1,25 @@
+---
+description: v1 chatbot backend stack, WebSocket frames, and test contract
+globs: backend/**
+alwaysApply: false
+---
+
+# Backend implementation contract
+
+Read `specs/greenfield/PRD.md`, `SYSTEM_DESIGN.md`, `TECH_STACK.md`, and `TESTING_PLAN.md` before changing matching files. The wire contract is `specs/contracts/websocket.md`. Decisions already closed are in `specs/scenarios/03-ambiguous.md`. The file map is `.assets/SDD-Structure.txt`.
+
+## Stack
+
+Java 21, Spring Boot 4.2.x parent, Spring AI 2.1.x, Maven 3.9+, `spring-boot-starter-webflux`, `spring-ai-starter-model-openai`, `spring-ai-starter-model-session-jdbc`, `mysql-connector-j`, `starter-test`, JaCoCo line coverage ≥ 0.80. Module root is `backend/`. Package `com.yitinsun.chatbot`. Do not add servlet Web, STOMP, JPA, Redis, Security, actuator, or springdoc.
+
+Inject `TextToSpeechModel`, not the removed `SpeechModel` name from `.assets/chatbot-02.md`. `ChatClientConfig` builds `SessionAdvisors` with `EventFilter.lastN` (max 20) and the two fact tools from playbook 02. Do not restore `MessageWindowChatMemory` or `MessageChatMemoryAdvisor`.
+
+Secrets via `${OPENAI_API_KEY}` with no default, as in `TECH_STACK.md`.
+
+## Session
+
+Endpoint `/ws/chat` from `WebSocketConfig`. One `Sinks.Many` outbound queue and one `AtomicReference<Disposable>` per connection. `SentenceBuffer` splits on `.`, `!`, `?`, and newline. `concatMap` sends one MP3 binary frame per sentence, in order. `voiceReply: false` sends text tokens and `AI_DONE` only. `INTERRUPT`, a new turn, and disconnect dispose the active pipeline.
+
+## Tests
+
+Mandatory classes and cases in `TESTING_PLAN.md`. Model beans are test doubles. Gate 4 command: `mvn clean test` from `backend/`. The suite must not call OpenAI.
