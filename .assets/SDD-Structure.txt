@@ -1,0 +1,44 @@
+AGENTS.md
+SDLC_AUDIT_LOG.json
+SDLC_METRICS.json
+GATE2_APPROVAL.txt                 # human writes this at Gate 2; do not invent the signature
+├── .assets/
+│   ├── chatbot-01.md              # design input: behavior, phases, component split
+│   ├── chatbot-02.md              # design input: WebFlux pipeline and React hooks
+│   ├── Chatbot-Guidelines.md      # brochure; does not add frames
+│   ├── SDD-Summary-Report.md      # spec index; does not generate code
+│   └── SDD-Structure.txt          # this map; specs win when a design note disagrees
+├── .cursor/
+│   ├── rules/
+│   │   ├── 00-lifecycle.mdc       # alwaysApply: Gate 2, stage order, 3-retry stop
+│   │   ├── 10-backend-java.mdc    # globs: backend/**
+│   │   └── 20-frontend-react.mdc  # globs: frontend/**/*.{ts,tsx}
+│   └── skills/
+│       └── chatbot-sdlc/SKILL.md  # opt-in; does not generate frontend
+├── specs/
+│   ├── greenfield/                # these files generate the backend
+│   │   ├── PRD.md                 # turns, frames, barge-in, text-only fallback
+│   │   ├── SYSTEM_DESIGN.md       # /ws/chat, handler, SentenceBuffer, MySQL session window
+│   │   ├── TECH_STACK.md          # Java 21, Boot 4.2.x, Spring AI 2.1.x, WebFlux
+│   │   ├── TESTING_PLAN.md        # SentenceBufferTest, VoiceChatWebSocketHandlerIT
+│   │   ├── INSTRUCTIONS.md
+│   │   └── ORCHESTRATION_MANIFEST.md
+│   ├── domain/
+│   │   └── glossary.md            # same words as PRD.md and websocket.md
+│   ├── contracts/
+│   │   └── websocket.md           # same frame types and codes as PRD.md
+│   ├── brownfield/                # one playbook per change, after Gate 4
+│   │   ├── 01-chat-memory-store.md
+│   │   ├── 02-tool-calling.md
+│   │   └── 03-native-audio.md
+│   ├── frontend/                  # React client; uses the WebSocket contract
+│   │   ├── PRD.md                 # type, speak, barge-in, voice toggle
+│   │   ├── DESIGN.md              # timeline, markdown, Listening/Thinking/Speaking
+│   │   ├── TECH_STACK.md          # Node 24, React 19, Vite 6, vad-react
+│   │   └── TESTING_PLAN.md
+│   └── scenarios/                 # evaluation indexes only
+│       ├── 01-greenfield.md
+│       ├── 02-brownfield.md
+│       └── 03-ambiguous.md        # options, v1 pick, halt — no tasks
+├── backend/                       # app source after Gate 2
+└── frontend/                      # app source after backend Gate 4

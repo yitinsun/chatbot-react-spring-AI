@@ -1,0 +1,186 @@
+[
+  {
+    "timestamp": "2026-12-08T03:20:00Z",
+    "stage": "REQUIREMENTS",
+    "action_taken": "Wrote the greenfield spec set, Cursor rules, and governance files from .assets/chatbot-01.md. Binding conflicts are in specs/scenarios/03-ambiguous.md. File map: .assets/SDD-Structure.txt.",
+    "upstream_dependency": ".assets/chatbot-01.md",
+    "upstream_dependency_hash": "058a55f717c7b83aabb6803be7436f5da8e5bae05abc43cb4e07fcfea53ca6a2",
+    "rationale": "Product behavior, phases, and the component split come from that design note. Later stages implement the specs, not the note, where the two differ."
+  },
+  {
+    "timestamp": "2026-12-08T03:20:00Z",
+    "stage": "ARCHITECTURE",
+    "action_taken": "Bound /ws/chat, VoiceChatWebSocketHandler, SentenceBuffer, and the React hooks from .assets/chatbot-02.md. SpeechModel in that note maps to TextToSpeechModel on Spring AI 2.1.",
+    "upstream_dependency": ".assets/chatbot-02.md",
+    "upstream_dependency_hash": "5d9789aa140b08aac07f197d6d1adc69aa4cc11b7a183245a42364983fc33a00",
+    "rationale": "The coded design is the chained pipeline. The wire contract stays specs/contracts/websocket.md."
+  },
+  {
+    "timestamp": "2026-12-08T04:02:48Z",
+    "stage": "IMPLEMENTATION",
+    "action_taken": "Added backend stages 3A-3C: WebSocketConfig at /ws/chat, VoiceChatWebSocketHandler text and binary frames, SentenceBuffer, TranscriptionModel, TextToSpeechModel, and in-memory MessageWindowChatMemory. spring.ai.openai.api-key is ${OPENAI_API_KEY} with no default.",
+    "upstream_dependency": "specs/greenfield/SYSTEM_DESIGN.md",
+    "upstream_dependency_hash": "0a6dc9ff4c83d1c4ad2c3bdfeb8e0bec52772ca87643a834b23405347fee93b6",
+    "rationale": "Gate 2 is signed. The handler follows the chained pipeline and the frame types in the wire contract."
+  },
+  {
+    "timestamp": "2026-12-08T04:18:53Z",
+    "stage": "REPAIR",
+    "action_taken": "Fixed the ChatClient test double so AdvisorSpec.param records the conversation id, and waited for pipeline cancel before the interrupt double released tokens. Blank transcripts emit TRANSCRIPTION_FAILED outside the pipeline lock.",
+    "upstream_dependency": "specs/greenfield/TESTING_PLAN.md",
+    "upstream_dependency_hash": "19c38801dc10691648bb3c4b6ae15a8724697bd2a0686d96087bcb4355d3c751",
+    "rationale": "One mvn clean test failed on interrupt ordering and a blank-transcript read timeout. The repair keeps the mandatory assertions and does not call OpenAI."
+  },
+  {
+    "timestamp": "2026-12-08T04:18:53Z",
+    "stage": "TESTING",
+    "action_taken": "mvn clean test in backend/ finished with 15 tests, 0 failures, 0 errors. JaCoCo line ratio 0.8962264150943396 (190 covered, 22 missed). The 0.80 check passed. No @Disabled.",
+    "upstream_dependency": "specs/greenfield/TESTING_PLAN.md",
+    "upstream_dependency_hash": "19c38801dc10691648bb3c4b6ae15a8724697bd2a0686d96087bcb4355d3c751",
+    "rationale": "Gate 4 requires a clean Surefire run and the JaCoCo line ratio copied from backend/target/site/jacoco/jacoco.csv."
+  },
+  {
+    "timestamp": "2026-12-08T04:26:27Z",
+    "stage": "OBSERVABILITY",
+    "action_taken": "Added backend/Dockerfile (Java 21 jar, port 8080) and root docker-compose.yml. The compose file passes OPENAI_API_KEY through from the environment and starts no database. docker compose build produced chatbot-react-spring-ai-chatbot:latest. The container was not started.",
+    "upstream_dependency": "specs/greenfield/TECH_STACK.md",
+    "upstream_dependency_hash": "efa6dd9969d98bc86293424d7231d5daa19ab081d42cf3dc81b9a73daad44413",
+    "rationale": "Stage 6 files exist and the image build succeeded. Stage 7 stays open because the process was not started."
+  },
+  {
+    "timestamp": "2026-12-08T06:13:11Z",
+    "stage": "IMPLEMENTATION",
+    "action_taken": "Playbook 01: added spring-ai-starter-model-chat-memory-repository-redis and pointed MessageWindowChatMemory at that ChatMemoryRepository with the window still at 20. Connection settings are REDIS_HOST, REDIS_PORT, and REDIS_PASSWORD. Tests exclude the Redis auto-configuration. mvn clean test: 17 tests, 0 failures. JaCoCo line ratio 0.9069767441860465 (195 covered, 20 missed).",
+    "upstream_dependency": "specs/brownfield/01-chat-memory-store.md",
+    "upstream_dependency_hash": "7a81c01c6dad5555419c0475566b6ec883c2bb2e273a36f1bdc39098cf0e4efe",
+    "rationale": "The signature named the Redis starter that Spring AI 2.1.0 ships. That version has no Redis session store, so the window advisor stays. Playbooks 02 and 03 were not started."
+  },
+  {
+    "timestamp": "2026-12-08T06:17:30Z",
+    "stage": "OBSERVABILITY",
+    "action_taken": "Rebuilt chatbot-react-spring-ai-chatbot:latest after playbook 01. Compose now has redis/redis-stack-server:7.4.0-v1 and passes REDIS_HOST and REDIS_PORT. The container was not started.",
+    "upstream_dependency": "specs/brownfield/01-chat-memory-store.md",
+    "upstream_dependency_hash": "7a81c01c6dad5555419c0475566b6ec883c2bb2e273a36f1bdc39098cf0e4efe",
+    "rationale": "The image tag had to match the sources that passed mvn clean test after the Redis starter was added."
+  },
+  {
+    "timestamp": "2026-12-08T06:48:28Z",
+    "stage": "IMPLEMENTATION",
+    "action_taken": "Added the React client under frontend/: useAudioQueue, useConversationalBot, and the single page. npm test: 9 tests, 0 failures. Frames stay USER_TEXT, INTERRUPT, WAV, USER_TRANSCRIPT, AI_TEXT_TOKEN, AI_DONE, ERROR, and binary MP3.",
+    "upstream_dependency": "specs/frontend/PRD.md",
+    "upstream_dependency_hash": "3596231942486f40b9dbeddbb42339862e1a5fb8fcea4034391eca14aa1d7993",
+    "rationale": "Gate 4 is green and the signature named the frontend. Playbooks 02 and 03 were not started because the signature did not name a tool or a model starter."
+  },
+  {
+    "timestamp": "2026-12-08T15:22:38Z",
+    "stage": "REPLAN",
+    "action_taken": "Rewrote specs/brownfield/01-chat-memory-store.md. The next store is MySQL 8 session memory through spring-ai-starter-model-session-jdbc. Placeholders are DB_HOST, DB_NAME, DB_USER, and DB_PASSWORD. The Redis chat-memory starter is removed when that playbook runs.",
+    "upstream_dependency": "specs/brownfield/01-chat-memory-store.md",
+    "upstream_dependency_hash": "a3b7de48c8ea7aecaa2a41784bc74595150b403048c28a322f917fe24a771c5f",
+    "rationale": "Spring AI 2.1.0 ships MysqlJdbcSessionRepositoryDialect and has no Redis session store. The window stays 20 events on the WebSocket session id."
+  },
+  {
+    "timestamp": "2026-12-08T15:22:38Z",
+    "stage": "REPLAN",
+    "action_taken": "Rewrote specs/brownfield/02-tool-calling.md. Named remember_fact(fact) and list_facts() on table chat_fact. The conversation id is the WebSocket session id.",
+    "upstream_dependency": "specs/brownfield/02-tool-calling.md",
+    "upstream_dependency_hash": "ff2929f2c828dddd8edc0ad572039d90944b280e5d5f89f210e52801f1eb8365",
+    "rationale": "The 20-event window drops older turns. These two tools keep facts the user asks to remember. There is no orders table."
+  },
+  {
+    "timestamp": "2026-12-08T15:22:38Z",
+    "stage": "REPLAN",
+    "action_taken": "Rewrote specs/brownfield/03-native-audio.md. The chained pipeline stays. No new model starter.",
+    "upstream_dependency": "specs/brownfield/03-native-audio.md",
+    "upstream_dependency_hash": "4ea3d737c732bc2750c2a9d014d240fadee671530221db6e097ab33e3c1da8a1",
+    "rationale": "gpt-4o-audio-preview audio output is not available on the streaming chat API. This socket streams AI_TEXT_TOKEN and one MP3 frame per sentence."
+  },
+  {
+    "timestamp": "2026-12-08T15:22:38Z",
+    "stage": "REQUIREMENTS",
+    "action_taken": "Aligned .assets/chatbot-01.md and specs/scenarios/03-ambiguous.md with the rewritten playbooks. SpeechModel in chatbot-02 is now TextToSpeechModel.",
+    "upstream_dependency": ".assets/chatbot-01.md",
+    "upstream_dependency_hash": "596dfd8ac7029bb64e76c433833419beb85f11637f4b4b44e25a03917896bb9f",
+    "rationale": "The design notes now match the raw socket, the chained pipeline, MySQL 8 session memory, and the two fact tools."
+  },
+  {
+    "timestamp": "2026-12-08T16:02:50Z",
+    "stage": "IMPLEMENTATION",
+    "action_taken": "Replaced the Redis chat-memory starter with spring-ai-starter-model-session-jdbc and mysql-connector-j. ChatClient uses SessionAdvisors and EventFilter.lastN for the 20-event window. Tests use H2. Compose runs mysql:8.0 and passes DB_HOST, DB_NAME, DB_USER, and DB_PASSWORD.",
+    "upstream_dependency": "specs/brownfield/01-chat-memory-store.md",
+    "upstream_dependency_hash": "a3b7de48c8ea7aecaa2a41784bc74595150b403048c28a322f917fe24a771c5f",
+    "rationale": "The signature named MySQL 8 session memory. The WebSocket session id still selects the window, and the frame types are unchanged."
+  },
+  {
+    "timestamp": "2026-12-08T16:02:50Z",
+    "stage": "IMPLEMENTATION",
+    "action_taken": "Added remember_fact and list_facts on chat_fact. The conversation id is read from the tool context, not from a model argument. Tool text stays on the existing token stream.",
+    "upstream_dependency": "specs/brownfield/02-tool-calling.md",
+    "upstream_dependency_hash": "ff2929f2c828dddd8edc0ad572039d90944b280e5d5f89f210e52801f1eb8365",
+    "rationale": "The signature named these two tools and the MySQL table. No TOOL frame was added."
+  },
+  {
+    "timestamp": "2026-12-08T16:02:50Z",
+    "stage": "REPAIR",
+    "action_taken": "Limited the in-memory fact stand-in to the tool-double profile so the repository test uses H2.",
+    "upstream_dependency": "specs/brownfield/02-tool-calling.md",
+    "upstream_dependency_hash": "ff2929f2c828dddd8edc0ad572039d90944b280e5d5f89f210e52801f1eb8365",
+    "rationale": "One mvn clean test failed because list_facts read the WebSocket stand-in. The repair keeps the H2 assertions and does not call OpenAI."
+  },
+  {
+    "timestamp": "2026-12-08T16:02:50Z",
+    "stage": "TESTING",
+    "action_taken": "mvn clean test in backend/ finished with 19 tests, 0 failures, 0 errors. JaCoCo line ratio 0.8906882591093117 (220 covered, 27 missed). The 0.80 check passed. No @Disabled.",
+    "upstream_dependency": "specs/brownfield/02-tool-calling.md",
+    "upstream_dependency_hash": "ff2929f2c828dddd8edc0ad572039d90944b280e5d5f89f210e52801f1eb8365",
+    "rationale": "Playbooks 01 and 02 share this clean run. Playbook 03 adds no source, so the same voice-turn row remains its guard."
+  },
+  {
+    "timestamp": "2026-12-08T16:02:50Z",
+    "stage": "COMPLIANCE",
+    "action_taken": "Playbook 03 added no Java and no pom dependency. Voice turns stay TranscriptionModel, ChatClient, and TextToSpeechModel.",
+    "upstream_dependency": "specs/brownfield/03-native-audio.md",
+    "upstream_dependency_hash": "4ea3d737c732bc2750c2a9d014d240fadee671530221db6e097ab33e3c1da8a1",
+    "rationale": "The signed decision keeps the chained pipeline because streaming audio output is not available from gpt-4o-audio-preview."
+  },
+  {
+    "timestamp": "2026-12-08T16:07:30Z",
+    "stage": "OBSERVABILITY",
+    "action_taken": "Rebuilt chatbot-react-spring-ai-chatbot:latest after playbooks 01 and 02. Compose now starts mysql:8.0 and passes DB_HOST, DB_NAME, DB_USER, and DB_PASSWORD. The container was not started.",
+    "upstream_dependency": "specs/brownfield/01-chat-memory-store.md",
+    "upstream_dependency_hash": "a3b7de48c8ea7aecaa2a41784bc74595150b403048c28a322f917fe24a771c5f",
+    "rationale": "The image tag had to match the sources that passed mvn clean test. OPENAI_API_KEY is unset, so the container was not started."
+  },
+  {
+    "timestamp": "2026-12-08T17:35:23Z",
+    "stage": "REPAIR",
+    "action_taken": "A closed chat socket no longer leaves the page on Thinking. Send is skipped, the draft stays, and the page shows that the server is not connected.",
+    "upstream_dependency": "specs/frontend/DESIGN.md",
+    "upstream_dependency_hash": "24f33721aec71464d130e6ccfc6711136feed2f568b72182c5b33ea7aca0f9b5",
+    "rationale": "Thinking is only for a USER_TEXT or WAV that was actually sent. The open page had a socket that closed while the backend was down, so typed lines never reached the server and no ERROR frame could arrive."
+  },
+  {
+    "timestamp": "2026-12-08T17:35:23Z",
+    "stage": "TESTING",
+    "action_taken": "npm test in frontend/ finished with 10 tests, 0 failures. A fresh page send of a text turn then showed the server ERROR The chat model failed. and returned to Listening.",
+    "upstream_dependency": "specs/frontend/TESTING_PLAN.md",
+    "upstream_dependency_hash": "f2a1bccff2ef470ec5bd94d5ff1f4ca44eab651ec6262e2b050fd5e732788585",
+    "rationale": "The closed-socket case is covered by the client double. The live page confirmed a connected socket does surface the model error."
+  },
+  {
+    "timestamp": "2026-12-08T19:22:27Z",
+    "stage": "REQUIREMENTS",
+    "action_taken": "Added .assets/Chatbot-Guidelines.md and .assets/SDD-Summary-Report.md, and listed both in SDD-Structure.txt. Neither file adds a frame, a dependency, or a coverage number.",
+    "upstream_dependency": "specs/greenfield/PRD.md",
+    "upstream_dependency_hash": "80394606b403f4bed07fcdbeb3df53f3fe666910e0a889223a36a12d2b0f7ff1",
+    "rationale": "The brochure and the spec index describe the signed build. Measurements are the recorded JaCoCo runs. OPENAI_API_KEY and DB_PASSWORD are named only."
+  },
+  {
+    "timestamp": "2026-12-08T19:29:30Z",
+    "stage": "COMPLIANCE",
+    "action_taken": "Aligned PRD, SYSTEM_DESIGN, TECH_STACK, glossary, AGENTS.md, the backend rule, the manifest, scenario 01, scenario 03, chatbot-02, and the summary report with signed playbooks 01 and 02. No Java edit. No frame change.",
+    "upstream_dependency": "specs/brownfield/01-chat-memory-store.md",
+    "upstream_dependency_hash": "a3b7de48c8ea7aecaa2a41784bc74595150b403048c28a322f917fe24a771c5f",
+    "rationale": "Those files still described an in-process window and forbade JDBC and tools. The running store is MySQL 8 session memory plus remember_fact and list_facts. Gate 3 history still names the old window and says not to restore it. DB_PASSWORD was not copied."
+  }
+]
