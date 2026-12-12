@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import { useConversationalBot } from './hooks/useConversationalBot'
+import scene from './assets/conversation-scene.jpg'
+import userPortrait from './assets/user-portrait.jpg'
+import assistantPortrait from './assets/assistant-portrait.jpg'
 import './App.css'
 
 function socketUrl() {
@@ -19,6 +22,7 @@ export function App() {
 
   return (
     <main className="page">
+      <img className="scene" src={scene} alt="" />
       <p className="status">
         {bot.status}
         {bot.userSpeaking ? ' · you are speaking' : ''}
@@ -26,13 +30,17 @@ export function App() {
       <section className="transcript" aria-live="polite">
         {bot.messages.map((message) =>
           message.role === 'user' ? (
-            <p key={message.id} className="user">
-              {message.text}
-            </p>
+            <article key={message.id} className="turn user">
+              <p className="bubble">{message.text}</p>
+              <img src={userPortrait} alt="" />
+            </article>
           ) : (
-            <div key={message.id} className="assistant">
-              <ReactMarkdown>{message.text}</ReactMarkdown>
-            </div>
+            <article key={message.id} className="turn assistant">
+              <img src={assistantPortrait} alt="" />
+              <div className="bubble">
+                <ReactMarkdown>{message.text}</ReactMarkdown>
+              </div>
+            </article>
           ),
         )}
         {bot.errorMessage ? <p className="error">{bot.errorMessage}</p> : null}

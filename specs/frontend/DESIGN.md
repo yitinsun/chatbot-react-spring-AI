@@ -1,16 +1,19 @@
 # Frontend design
 
-Rules for the single page in `specs/frontend/PRD.md`. The design notes do not name a palette, a typeface, or illustrations. Do not add a visual brand, a component library, or stock art during v1.
+Rules for the single page in `specs/frontend/PRD.md`. Do not add a component library, a second page, or a stock-photo library. The page may use the three local images named below and dialogue bubbles. Do not add frame types.
 
 ## 1. Layout
 
-One column:
+One column on a warm paper background:
 
-1. A status line for Listening, Thinking, or Speaking.
-2. A transcript that grows downward. The latest turn stays in view.
-3. A composer: text field, Send, and a Voice reply toggle that is on when the page loads.
+1. A wide local scene image, `frontend/src/assets/conversation-scene.jpg`, above the status line. It is decorative.
+2. A status line for Listening, Thinking, or Speaking.
+3. A transcript of dialogue bubbles that grows downward. The latest turn stays in view.
+4. A composer: rounded text field, Send, and a Voice reply toggle that is on when the page loads.
 
 No push-to-talk button. No second page.
+
+User bubbles sit toward the right with `frontend/src/assets/user-portrait.jpg`. Assistant bubbles sit toward the left with `frontend/src/assets/assistant-portrait.jpg`. User text stays plain. Assistant text stays Markdown.
 
 ## 2. Transcript
 

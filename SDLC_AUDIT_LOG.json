@@ -182,5 +182,13 @@
     "upstream_dependency": "specs/brownfield/01-chat-memory-store.md",
     "upstream_dependency_hash": "a3b7de48c8ea7aecaa2a41784bc74595150b403048c28a322f917fe24a771c5f",
     "rationale": "Those files still described an in-process window and forbade JDBC and tools. The running store is MySQL 8 session memory plus remember_fact and list_facts. Gate 3 history still names the old window and says not to restore it. DB_PASSWORD was not copied."
+  },
+  {
+    "timestamp": "2026-12-12T14:01:01Z",
+    "stage": "IMPLEMENTATION",
+    "action_taken": "The chat page now shows a local scene image and portrait dialogue bubbles. Frames are unchanged. npm test in frontend/ passed 10 tests, 0 failures.",
+    "upstream_dependency": "specs/frontend/DESIGN.md",
+    "upstream_dependency_hash": "06cc156147b03c1e83c7cf4a1fbca26e5e546264a2db555b5022363afcd1cba4",
+    "rationale": "The page stays one column. User text stays plain, assistant text stays Markdown, and the error line is not a bubble."
   }
 ]
