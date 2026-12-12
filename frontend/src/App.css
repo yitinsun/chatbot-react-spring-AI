@@ -1,43 +1,138 @@
 body {
   margin: 0;
-  font-family: sans-serif;
+  color: #2c2824;
+  background: #f3ece2;
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
 }
 
 .page {
   display: flex;
   flex-direction: column;
   height: 100vh;
-  max-width: 40rem;
+  max-width: 44rem;
   margin: 0 auto;
   padding: 1rem;
   box-sizing: border-box;
 }
 
+.scene {
+  width: 100%;
+  height: 9.5rem;
+  object-fit: cover;
+  border-radius: 1.25rem;
+  box-shadow: 0 10px 28px rgba(74, 52, 32, 0.12);
+}
+
 .status {
-  margin: 0 0 0.75rem;
+  align-self: flex-start;
+  margin: 0.85rem 0;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  background: #fffaf4;
+  color: #6b5344;
+  font-family: "Segoe UI", sans-serif;
+  font-size: 0.85rem;
+  letter-spacing: 0.02em;
 }
 
 .transcript {
   flex: 1;
   overflow: auto;
+  padding: 0.25rem 0.15rem 0.5rem;
 }
 
-.user,
-.assistant,
+.turn {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.65rem;
+  margin: 0 0 0.9rem;
+}
+
+.turn img {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: none;
+  box-shadow: 0 2px 8px rgba(74, 52, 32, 0.16);
+}
+
+.turn.user {
+  justify-content: flex-end;
+}
+
+.bubble {
+  max-width: min(75%, 28rem);
+  margin: 0;
+  padding: 0.75rem 0.95rem;
+  border-radius: 1.15rem;
+  line-height: 1.45;
+  box-shadow: 0 6px 16px rgba(74, 52, 32, 0.08);
+}
+
+.user .bubble {
+  background: #efe2cf;
+  border-bottom-right-radius: 0.35rem;
+}
+
+.assistant .bubble {
+  background: #fffaf4;
+  border-bottom-left-radius: 0.35rem;
+}
+
+.assistant .bubble :first-child {
+  margin-top: 0;
+}
+
+.assistant .bubble :last-child {
+  margin-bottom: 0;
+}
+
 .error {
-  margin: 0 0 0.75rem;
+  margin: 0 0 0.9rem 3.4rem;
+  color: #8d3b32;
+  font-family: "Segoe UI", sans-serif;
+  font-size: 0.92rem;
 }
 
 .composer {
   display: flex;
-  gap: 0.5rem;
+  gap: 0.55rem;
   align-items: center;
-}
-
-.composer input[type='checkbox'] {
-  margin-right: 0.25rem;
+  padding: 0.55rem;
+  border-radius: 1.15rem;
+  background: #fffaf4;
+  box-shadow: 0 8px 22px rgba(74, 52, 32, 0.1);
+  font-family: "Segoe UI", sans-serif;
 }
 
 .composer input[aria-label='Message'] {
   flex: 1;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  padding: 0.45rem 0.55rem;
+}
+
+.composer input[aria-label='Message']:focus {
+  outline: none;
+}
+
+.composer button {
+  border: 0;
+  border-radius: 999px;
+  padding: 0.5rem 0.95rem;
+  background: #6f8f72;
+  color: #fffaf4;
+  font: inherit;
+  cursor: pointer;
+}
+
+.composer label {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: #6b5344;
+  font-size: 0.85rem;
 }
